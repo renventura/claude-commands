@@ -42,7 +42,7 @@ as a Slack **draft** (never auto-sent) replying in the thread of the day's EOD p
 The report is grouped by project under TODAY, FLAGS and NEXT. It only runs when you type
 `/eod`.
 
-- **Setup:** `setup.sh` copies the EOD scripts into `~/.claude/eod/`, adds the
+- **Setup:** `setup.sh` links the issue-logging script into `~/.claude/eod/`, builds the launcher for scheduled runs, adds the
   logging rule to `~/.claude/CLAUDE.md`, and removes the old `/eod` slash command if you
   had it.
 - **Permissions:** merge them from `skills/eod/settings.sample.json` into
