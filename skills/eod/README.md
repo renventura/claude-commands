@@ -23,6 +23,7 @@ Paths are relative to this folder (`skills/eod/`).
 | `scripts/record-run.sh` | `~/.claude/eod/record-run.sh` | Records a successful run and clears the log up to it |
 | `claude-md-rule.md` | added to `~/.claude/CLAUDE.md` | The rule telling Claude to log Linear work as it happens, and to ask what to do about work with no issue |
 | `settings.sample.json` | merge into `~/.claude/settings.json` | Permissions the skill uses, so it runs without prompts |
+| `launcher/eod-launcher.c` | built to `~/.claude/eod/eod-launcher` | Starts `claude` for a scheduled run, so macOS remembers its folder access (see [Run on a schedule](#run-on-a-schedule)) |
 | `setup.sh` | | Extra setup, run by the repo's `install.sh` (see below) |
 
 ## Install
@@ -35,13 +36,31 @@ From the repo root:
 
 This links `~/.claude/skills/eod` to this folder, then runs `setup.sh`, which:
 
-- copies `scripts/log-issue.sh`, `record-run.sh` and `extract-window.py` to `~/.claude/eod/`. They're copied, not linked, so the scheduled `/eod` never reads from a macOS-protected folder like `~/Desktop` (that triggers a folder-access dialog for python).
+- links `~/.claude/eod/log-issue.sh`, `record-run.sh` and `extract-window.py` to the matching files in `scripts/`
+- builds `~/.claude/eod/eod-launcher` with the Xcode Command Line Tools compiler, only when its source changed
 - removes an old `~/.claude/commands/eod.md` slash command, which would clash with the skill. A symlink is deleted; a real file is moved to `eod.md.bak`.
-- adds the logging rule to `~/.claude/CLAUDE.md`, or replaces it with the current version if an older one is there
+- adds the logging rule to `~/.claude/CLAUDE.md`, or replaces it with the current version if an older one is there. It leaves `CLAUDE.md` alone if it already pulls the rule in through an `@` import.
 
-The skill folder is linked, so a `git pull` updates `SKILL.md` in place. The scripts are copies: re-run `./install.sh eod` after a pull that changes `scripts/`. It's safe to re-run.
+Because everything is linked, a `git pull` updates the skill in place. It's safe to re-run.
 
 The installer doesn't touch `settings.json`. Merge the `permissions.allow` entries from `settings.sample.json` into `~/.claude/settings.json` by hand.
+
+## Run on a schedule
+
+To run `/eod` unattended with a launchd agent, have the agent start the launcher, not `claude`:
+
+```xml
+<key>ProgramArguments</key>
+<array>
+    <string>/Users/YOU/.claude/eod/eod-launcher</string>
+    <string>-p</string>
+    <string>/eod</string>
+</array>
+```
+
+The launcher runs `~/.local/bin/claude` with its arguments and waits for it. It matters when this repo is in a macOS-protected folder like `~/Desktop` or `~/Documents`. A background run reads files there: the skill, through its link, and the scripts. macOS asks the program the agent started for permission to do that. If that program is `claude`, every Claude Code update is a new binary to macOS, so you get a folder-access dialog after each update. The launcher stays the same, so you allow it once. Its access covers only this agent. Skill and script changes still take effect on the next run, and so do Claude Code updates.
+
+The dialog comes back once only if the launcher is rebuilt, which `setup.sh` does only when `launcher/eod-launcher.c` changes.
 
 ## Requirements
 
