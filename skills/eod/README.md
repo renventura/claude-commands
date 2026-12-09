@@ -35,11 +35,11 @@ From the repo root:
 
 This links `~/.claude/skills/eod` to this folder, then runs `setup.sh`, which:
 
-- links `~/.claude/eod/log-issue.sh`, `record-run.sh` and `extract-window.py` to the matching files in `scripts/`
+- copies `scripts/log-issue.sh`, `record-run.sh` and `extract-window.py` to `~/.claude/eod/`. They're copied, not linked, so the scheduled `/eod` never reads from a macOS-protected folder like `~/Desktop` (that triggers a folder-access dialog for python).
 - removes an old `~/.claude/commands/eod.md` slash command, which would clash with the skill. A symlink is deleted; a real file is moved to `eod.md.bak`.
 - adds the logging rule to `~/.claude/CLAUDE.md`, or replaces it with the current version if an older one is there
 
-Because everything is linked, a `git pull` updates the skill in place. It's safe to re-run.
+The skill folder is linked, so a `git pull` updates `SKILL.md` in place. The scripts are copies: re-run `./install.sh eod` after a pull that changes `scripts/`. It's safe to re-run.
 
 The installer doesn't touch `settings.json`. Merge the `permissions.allow` entries from `settings.sample.json` into `~/.claude/settings.json` by hand.
 
